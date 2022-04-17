@@ -1,7 +1,9 @@
-(This page is a work in progress)
-
 This page documents patterns that we have found to be generally useful when writing tests in Go.
 These patterns are too small to be useful in a library. They are intended to be copied into the package where they are used.
+
+Know of a common testing pattern that you don't see documented here? Please [open an issue] to suggest adding it!
+
+[open an issue]: https://github.com/gotestyourself/gotest.tools/issues/new
 
 ## Run step
 
@@ -110,9 +112,15 @@ See [Test suites](#test-suites) and [Run case](#run-case) for some other variati
 
 ## Test suites
 
+(TODO)
+
 ## Run case
 
+(TODO)
+
 ## Mocks, stubs, fakes, and test doubles
+
+(TODO)
 
 ## Monkey patching shims
 
