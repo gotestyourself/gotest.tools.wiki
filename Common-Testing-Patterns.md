@@ -1,5 +1,15 @@
 This page documents patterns that we have found to be generally useful when writing tests in Go.
-These patterns are too small to be useful in a library. They are intended to be copied into the package where they are used.
+This page expects the reader to already be familiar with the Go [testing] package, and with writing
+tests in Go. If you are looking for more of an introduction to writing tests in GO, check out the
+[go.dev tutorial], or any other introductory resource to get started.
+
+[go.dev tutorial]: https://go.dev/doc/tutorial/add-a-test
+[testing]: https://pkg.go.dev/testing
+
+
+The patterns documented on this page are too small to be useful in a library, or abstracting them into a
+library would make them less obvious and harder to use. They are intended to be copied into or applied to the
+package where they are used.
 
 Know of a common testing pattern that you don't see documented here? Please [open an issue] to suggest adding it!
 
