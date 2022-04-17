@@ -1,3 +1,3 @@
 Welcome to the gotest.tools wiki!
 
-* [Common Testing Patterns](./patterns.md)
+* [Common Testing Patterns](./Common-Testing-Patterns)
