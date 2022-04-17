@@ -52,9 +52,9 @@ runStep(t, "get a deleted resource returns an error", func(t *testing.T) {
 
 ## Table driven tests
 
-[Table driven tests](https://dave.cheney.net/2019/05/07/prefer-table-driven-tests) are a common and widely used
-pattern in Go. There are many articles and examples which demonstrate the pattern. Table driven tests are a great
-way of organizing many highly related test cases into a single test function.
+[Table driven tests](https://dave.cheney.net/2019/05/07/prefer-table-driven-tests) are a common
+pattern in Go. Table driven tests are a great way of organizing many highly related test cases
+into a single test function.
 
 The pattern documented here refines table drive tests further by reordering the sections to make table driven tests
 easier to read from top-to-bottom. The table test is organized into the following sections:
