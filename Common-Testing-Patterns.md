@@ -119,8 +119,9 @@ See [Test suites](#test-suites) and [Run case](#run-case) for some other variati
 A [shim](https://en.wikipedia.org/wiki/Shim_(computing)) is a variable that is introduced into the program entirely
 for the purpose of being able to change it during testing. Shims are often used to replace a static function call
 to some external package with a different implementation of the function.  Shims are only necessary when the dependency
-is static (i.e. the function being called is a package-level function, not a method on some type). If you can pass in
-an interface as a dependency, prefer that over a shim, as it is easier to pass in a fake implementation of the interface.
+is static (i.e. the function being called is a package-level function, not a method on some type). Shims should only
+be used sparingly. If you can pass in an interface as a dependency, prefer that over a shim, as it is easier to pass
+in a fake implementation of the interface.
 
 Once the shim is added, we can use a monkey patch function in a test to replace the shim with a fake implementation. The
 patch function can accept either a static value to return, or it could accept a full replacement for the function being
@@ -139,19 +140,22 @@ In the live code introduce a shim.
 // timeNow is a shim for testing
 var timeNow = time.Now
 
-// in some function that uses time.Now
-func something() {
+// something is a function that uses time.Now
+func something() string {
     now := timeNow()
     ...
 }
 ```
 
-In the test function patch `timeNow`.
+In the test function patch `timeNow`. The patch function uses `t.Cleanup` to reset the value of the shim to the original value
+when the test function exits.
 ```go
 func TestSomething(t *testing.T) {
     now := time.Date(2020, 1, 2, 3, 4, 5, 6, time.UTC)
     patchTimeNow(t, now)
-    ...
+
+    // result should be predictable because we set a predictable value for now
+    result := something()
 }
 
 func patchTimeNow(t *testing.T, now time.Date) {
@@ -161,6 +165,41 @@ func patchTimeNow(t *testing.T, now time.Date) {
     }
     t.Cleanup(func() {
         timeNow = orig
+    })
+}
+```
+
+**Example: patching a function**
+
+Similar to the example above, the patch function could also accept a full replacement, instead of
+only accepting a static return value. This allows each test case to customize the value, or receive
+the value of the arguments passed to the function.
+
+In the live code introduce a shim.
+
+```go
+// runServer is a shim for testing
+var runServer = server.Run
+```
+
+In the test code patch the shim to intercept the call, and use `t.Cleanup` to reset the shim when the
+test function exits.
+
+```go
+func TestServerCmd(t *testing.T) {
+    var actual server.Options
+    patchRunServer(t, func(opts server.Options) error {
+        actual = opts
+        return nil
+    })
+    ...
+}
+
+func patchRunServer(t *testing.T, fn func(opts server.Options) error) {
+    orig := runServer
+    runServer = fn
+    t.Cleanup(func() {
+        runServer = orig
     })
 }
 ```
