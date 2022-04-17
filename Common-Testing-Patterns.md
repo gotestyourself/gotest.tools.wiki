@@ -115,3 +115,52 @@ See [Test suites](#test-suites) and [Run case](#run-case) for some other variati
 ## Mocks, stubs, fakes, and test doubles
 
 ## Monkey patching shims
+
+A [shim](https://en.wikipedia.org/wiki/Shim_(computing)) is a variable that is introduced into the program entirely
+for the purpose of being able to change it during testing. Shims are often used to replace a static function call
+to some external package with a different implementation of the function.  Shims are only necessary when the dependency
+is static (i.e. the function being called is a package-level function, not a method on some type). If you can pass in
+an interface as a dependency, prefer that over a shim, as it is easier to pass in a fake implementation of the interface.
+
+Once the shim is added, we can use a monkey patch function in a test to replace the shim with a fake implementation. The
+patch function can accept either a static value to return, or it could accept a full replacement for the function being
+patched. The examples below show both options.
+
+**Note:** since patching is used to replace static values, it is never safe to use `t.Parallel` with patching.
+
+**Example: time.Now**
+
+It is common to want to patch `time.Now` so that it returns a predictable value. This can make it much easier to test code
+that uses the current time.
+
+In the live code introduce a shim.
+
+```go
+// timeNow is a shim for testing
+var timeNow = time.Now
+
+// in some function that uses time.Now
+func something() {
+    now := timeNow()
+    ...
+}
+```
+
+In the test function patch `timeNow`.
+```go
+func TestSomething(t *testing.T) {
+    now := time.Date(2020, 1, 2, 3, 4, 5, 6, time.UTC)
+    patchTimeNow(t, now)
+    ...
+}
+
+func patchTimeNow(t *testing.T, now time.Date) {
+    orig := timeNow
+    timeNow = func() time.Time {
+        return now
+    }
+    t.Cleanup(func() {
+        timeNow = orig
+    })
+}
+```
