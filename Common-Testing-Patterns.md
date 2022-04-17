@@ -38,9 +38,77 @@ runStep(t, "get a deleted resource returns an error", func(t *testing.T) {
 })
 ```
 
-## Test suites
+## Table driven tests
 
-## Table tests
+[Table driven tests](https://dave.cheney.net/2019/05/07/prefer-table-driven-tests) are a common and widely used
+pattern in Go. There are many articles and examples which demonstrate the pattern. Table driven tests are a great
+way of organizing many highly related test cases into a single test function.
+
+The pattern documented here refines table drive tests further by reordering the sections to make table driven tests
+easier to read from top-to-bottom. The table test is organized into the following sections:
+1. A `type testCase struct` is always first, mostly out of necessity, the type must be defined first. For more complex
+   tests you may want to use a `func(t *testing.T, ...)` as the type of fields (for example
+   `setup  func(t *testing.T, req *http.Request)`). Using a function gives you lots of flexibility when constructing test cases. 
+2. A `run(t *testing.T, tc testCase)` function which will be called for each case. This function
+   contains all of the logic for the test. This `run` function is the most relevant part of the test function,
+   it tells us which function is being tested, and how the `testCase` fields will be used. By putting it near
+   the top of the test function it becomes the first thing we see when jumping to the function definition.
+3. A list of test cases follows next. The list defines the input and expect values for each case. Try to choose descriptive
+   and unique names for each case, to make it easier to find the failing case.
+4. Finally there is some boilerplate at the bottom of the function to iterative over all of the test cases and call
+   `run` from `t.Run` for each.
+
+```go
+func TestSplit(t *testing.T) {
+    type testCase struct {
+        name     string
+        input    string
+        sep      string
+        expected []string
+    }
+
+    run := func(t *testing.T, tc testCase) {
+        actual := strings.Split(tc.input, tc.sep)
+        assert.DeepEqual(t, actual, tc.expected)
+    }
+
+    testCases := []testCase{
+        {
+            name:     "multiple splits",
+            input:    "a/b/c",
+            sep:      "/",
+            expected: []string{"a", "b", "c"},
+        },
+        {
+            name:     "wrong separator",
+            input:    "a/b/c",
+            sep:      ",",
+            expected: []string{"a/b/c"},
+        },
+        {
+            name:     "no separator",
+            input:    "abc",
+            sep:      "/",
+            expected: []string{"abc"},
+        },
+        {
+            name:     "trailing separator",
+            input:    "a/b/c/",
+            sep:      "/",
+            expected: []string{"a", "b", "c", ""},
+        },
+    }
+
+    for _, tc := range testCases {
+        t.Run(tc.name, func(t *testing.T) {
+            run(t, tc)
+        })
+    }
+}
+```
+See [Test suites](#test-suites) and [Run case](#run-case) for some other variations of table driven tests.
+
+## Test suites
 
 ## Run case
 
