@@ -8,7 +8,7 @@ tests in Go. If you are looking for more of an introduction to writing tests in 
 
 
 The patterns documented on this page are too small to be useful in a library, or abstracting them into a
-library would make them less obvious and harder to use. They are intended to be copied into or applied to the
+library would make them less obvious and harder to use. They are intended to be copied into, or applied to, the
 package where they are used.
 
 Know of a common testing pattern that you don't see documented here? Please [open an issue] to suggest adding it!
