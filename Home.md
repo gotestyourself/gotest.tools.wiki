@@ -1,4 +1,4 @@
-# Welcome to the gotest.tools wiki!
+Welcome to the gotest.tools wiki!
 
 ## Index
 
