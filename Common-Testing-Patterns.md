@@ -65,9 +65,11 @@ easier to read from top-to-bottom. The table test is organized into the followin
    contains all of the logic for the test. This `run` function is the most relevant part of the test function,
    it tells us which function is being tested, and how the `testCase` fields will be used. By putting it near
    the top of the test function it becomes the first thing we see when jumping to the function definition.
-3. A list of test cases follows next. The list defines the input and expect values for each case. Try to choose descriptive
-   and unique names for each case, to make it easier to find the failing case.
-4. Finally there is some boilerplate at the bottom of the function to iterative over all of the test cases and call
+3. A list of test cases follows. The list defines the inputs and expected values for each case. The list
+   may be a `[]testCase` or `map[string]testCase`, where the map version would use the key as the name for the
+   test case instead of a struct field. Always try to choose descriptive and unique names for each case, to make
+   it easier to find the failing case.
+4. Finally there is some boilerplate at the bottom of the function to iterate over all of the test cases and call
    `run` from `t.Run` for each.
 
 ```go
@@ -118,6 +120,7 @@ func TestSplit(t *testing.T) {
     }
 }
 ```
+
 See [Test suites](#test-suites) and [Run case](#run-case) for some other variations of table driven tests.
 
 ## Test suites
