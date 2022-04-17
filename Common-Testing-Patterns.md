@@ -128,9 +128,29 @@ See [Test suites](#test-suites) and [Run case](#run-case) for some other variati
 
 (TODO)
 
-## Mocks, stubs, fakes, and test doubles
+## Mocks, stubs, spies, fakes, and test doubles
 
-(TODO)
+Mocks, stubs, spies, and fakes are all kinds of [test doubles]. They are used in tests to replace the implementation
+of an interface to make code either easier to test, or to allow the test to run faster.
+
+[test doubles]: https://martinfowler.com/bliki/TestDouble.html
+
+Using a test double can make writing and running tests easier and faster, but overusing them can reduce the effectiveness
+of tests, and make tests more expensive to maintain. As code changes, test doubles will need to be updated to match
+the new behaviour or new interface.
+
+There are plenty of libraries that provide either code generation, or building blocks for creating fakes and mocks. While
+those tools can be useful for faking large interfaces, it is often better to instead reduce the size of the interface. Most
+interfaces in the standard library have 3 or fewer methods. Reducing the size of the interface that needs to be faked
+often removes the need to generate code, and makes the fake easier to maintain. 
+
+Most IDEs (ex:
+[GoLand](https://www.jetbrains.com/go/guide/tips/implement-an-interface/),
+[VS Code](https://marketplace.visualstudio.com/items?itemName=ricardoerikson.vscode-go-impl-methods),
+[gopls](https://github.com/golang/tools/commit/70c3ea29e256907c8f1f1a411be85a310361e2f7))
+provide one or more ways of easily generating the initial method stubs for a fake implementation.
+This IDE code generation often replaces the need for additional code generation tools or mock libraries.
+
 
 ## Monkey patching shims
 
