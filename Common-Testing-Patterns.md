@@ -121,6 +121,32 @@ func TestSplit(t *testing.T) {
 }
 ```
 
+**Example: Generic runTestCases**
+
+Using generics and the `map[string]testCase` version of the test case list, the boilerplate at the
+bottom of the function can be replaced with a call to `runTestCases`.
+
+```go
+func TestSplit(t *testing.T) {
+    type testCase struct { ... }
+
+    run := func(t *testing.T, tc testCase) { ... }
+
+    testCases := map[string]testCase{ ... }
+
+    runTestCases(t, run, testCases)
+}
+
+func runTestCases[TC any](t *testing.T, run func(*testing.T, TC), testCases map[string]TC) {
+    for name, tc := range testCases {
+        t.Run(name, func(t *testing.T) {
+            run(t, tc)
+        })
+    }
+}
+```
+
+
 See [Test suites](#test-suites) and [Run case](#run-case) for some other variations of table driven tests.
 
 ## Test suites
