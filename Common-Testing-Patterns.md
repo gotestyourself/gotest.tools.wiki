@@ -149,13 +149,23 @@ func runTestCases[TC any](t *testing.T, run func(*testing.T, TC), testCases map[
 
 See [Test suites](#test-suites) and [Run case](#run-case) for some other variations of table driven tests.
 
-## Test suites
-
-(TODO)
-
 ## Run case
 
 (TODO)
+
+## Test suites
+
+A test suite is a group of tests. The tests in the suite will generally all test the same thing, either a single function, a set of methods on a struct, or a set of related functions in a package. Test suites are used to share test setup. Test setup generally comes in two forms:
+1. "setup test" - run once for each test case
+2. "setup suite" - run once before all test cases
+
+No teardown stage is necessary because [testing.T.Cleanup] allows the setup function to register any
+cleanup. This also helps keep related code together in one place.
+
+[testing.T.Cleanup]: https://pkg.go.dev/testing#T.Cleanup
+
+(TODO: continue...)
+
 
 ## Mocks, stubs, spies, fakes, and test doubles
 
