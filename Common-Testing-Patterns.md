@@ -208,13 +208,13 @@ func Record(method interface{}, args ...interface{}) FunctionCall {
 ```
 
 From each fake method, you can call `Record`, and at the end of the test case, use `assert.DeepEqual` to compare
-the record calls against the expected calls. 
+the recorded calls against the expected calls. 
 
 ```go
 type testDouble struct {
     calls []FunctionCall
 }
-func (d testDouble) Emit(arg1 string, arg2 time.Time) error {
+func (d *testDouble) Emit(arg1 string, arg2 time.Time) error {
     d.calls = append(d.calls, Record(d.Emit, arg1, arg))
     return nil
 }
@@ -222,6 +222,7 @@ func (d testDouble) Emit(arg1 string, arg2 time.Time) error {
 ...
 
 func TestEmit(t *testing.T) {
+    d := &testDouble{}
     ...
     expected := []FunctionCall{
         Record(d.Emit, "metric", now),
