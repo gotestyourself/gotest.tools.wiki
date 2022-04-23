@@ -188,7 +188,50 @@ Most IDEs (ex:
 [VS Code](https://marketplace.visualstudio.com/items?itemName=ricardoerikson.vscode-go-impl-methods),
 [gopls](https://github.com/golang/tools/commit/70c3ea29e256907c8f1f1a411be85a310361e2f7))
 provide one or more ways of easily generating the initial method stubs for a fake implementation.
+IDE refactoring tools will also take care of updating the method signatures when something changes.
 This IDE code generation often replaces the need for additional code generation tools or mock libraries.
+
+Once you have stub implementations for your test double, there are two options:
+1. implement a fake or a stub directly in the test double
+2. implement a spy or a mock using the type and function below
+
+```go
+type FunctionCall struct {
+	Name string
+	Args []interface{}
+}
+
+func Record(method interface{}, args ...interface{}) FunctionCall {
+	name := runtime.FuncForPC(reflect.ValueOf(method).Pointer()).Name()
+	return FunctionCall{Name: name, Args: args}
+}
+```
+
+From each fake method, you can call `Record`, and at the end of the test case, use `assert.DeepEqual` to compare
+the record calls against the expected calls. 
+
+```go
+type testDouble struct {
+    calls []FunctionCall
+}
+func (d testDouble) Emit(arg1 string, arg2 time.Time) error {
+    d.calls = append(d.calls, Record(d.Emit, arg1, arg))
+    return nil
+}
+
+...
+
+func TestEmit(t *testing.T) {
+    ...
+    expected := []FunctionCall{
+        Record(d.Emit, "metric", now),
+    }
+    assert.DeepEqual(t, d.calls, expected)
+}
+```
+
+This pattern removes the need for code generation, and ensures that assertion
+failures from spies and mocks look and feel the same as other assertions in the test.
 
 
 ## Monkey patching shims
