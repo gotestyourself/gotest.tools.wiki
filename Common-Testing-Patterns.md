@@ -1,31 +1,33 @@
 This page documents patterns that we have found to be generally useful when writing tests in Go.
-This page expects the reader to already be familiar with the Go [testing] package, and with writing
-tests in Go. If you are looking for more of an introduction to writing tests in GO, check out the
-[go.dev tutorial], or any other introductory resource to get started.
+This page is intended for a reader that is already familiar with the Go [testing] package, and
+with writing tests in Go.
+To get started with testing in Go, check out the [go.dev tutorial].
 
 [go.dev tutorial]: https://go.dev/doc/tutorial/add-a-test
 [testing]: https://pkg.go.dev/testing
 
+The patterns documented on this page are too small to be useful in a library.
+Often abstracting them into generic library code would make them harder to use.
+They are intended to be copied, or applied, in any package where they are used.
 
-The patterns documented on this page are too small to be useful in a library, or abstracting them into a
-library would make them less obvious and harder to use. They are intended to be copied into, or applied to, the
-package where they are used.
-
-Know of a common testing pattern that you don't see documented here? Please [open an issue] to suggest adding it!
+Know of a common Go testing pattern that you would like to add to this page?
+Please [open an issue] to suggest adding it!
 
 [open an issue]: https://github.com/gotestyourself/gotest.tools/issues/new
 
 ## Run step
 
-[testing.T.Run](https://pkg.go.dev/testing#T.Run) is often used for running independent test cases,
+[testing.T.Run](https://pkg.go.dev/testing#T.Run) is often used to run independent test cases,
 but it can also be useful for running multi-step test cases where each step must pass before running
 the next.
-The `runStep` function accomplishes this by wrapping `t.Run` and failing the parent test if the
-subtest fails. Use it in place of `t.Run` for a multi-step test.
-
+The `runStep` function accomplishes this by wrapping `t.Run` and failing the parent test with
+`t.FailNow` if the subtest fails. Use it in place of `t.Run` for a multi-step test.
+The behaviour of `runStep` is similar to a test without any subtests, but `t.Run` gives
+additional scope to the test. The scope makes test failures more obvious by including
+details about the functionality being tested in the test name, and allows for any
+`t.Cleanup` functions to run.
 
 ```go
-// runStep runs fn as a subtest, and immediately fails the test if the subtest fails.
 func runStep(t *testing.T, name string, fn func(t *testing.T)) {
     if !t.Run(name, fn) {
         t.FailNow()
@@ -155,7 +157,8 @@ See [Test suites](#test-suites) and [Run case](#run-case) for some other variati
 
 ## Test suites
 
-A test suite is a group of tests. The tests in the suite will generally all test the same thing, either a single function, a set of methods on a struct, or a set of related functions in a package. Test suites are used to share test setup. Test setup generally comes in two forms:
+A test suite is a group of tests. The tests in the suite will generally all test the
+same thing, either a single function, a set of methods on a struct, or a set of related functions in a package. Test suites are used to share test setup. Test setup generally comes in two forms:
 1. "setup test" - run once for each test case
 2. "setup suite" - run once before all test cases
 
