@@ -157,17 +157,53 @@ See [Test suites](#test-suites) and [Run case](#run-case) for some other variati
 
 ## Test suites
 
-A test suite is a group of tests. The tests in the suite will generally all test the
-same thing, either a single function, a set of methods on a struct, or a set of related functions in a package. Test suites are used to share test setup. Test setup generally comes in two forms:
-1. "setup test" - run once for each test case
-2. "setup suite" - run once before all test cases
+A test suite is a group of tests that share a function to setup dependencies, or share a
+dependency that takes a while to start. Sharing a dependency that is slow to start
+helps reduce the overall run time of the tests in a package.
+The tests in a suite will generally be closely related. They may all test the same
+function, the methods on a struct, or a set of related functions in a package.
 
-No teardown stage is necessary because [testing.T.Cleanup] allows the setup function to register any
-cleanup. This also helps keep related code together in one place.
+The Go [testing] package in the standard library provides all the tools necessary to
+create a test suite.
+The [testing.T.Cleanup] function allows a setup function to register any
+cleanup that is required once the test ends. This helps keep related code
+together in one place.
 
 [testing.T.Cleanup]: https://pkg.go.dev/testing#T.Cleanup
 
-(TODO: continue...)
+**Example**
+
+A test suite can have many forms, but will generally look something like the test below.
+The comments are for example purposes only. Each section is optional, and may be omitted.
+
+```go
+
+func TestAPI(t *testing.T) {
+    // Start any shared dependencies, sometimes known as "SetupSuite".
+    // Any functions registered using t.Cleanup will act as "TearDownSuite".
+    srv := startServer(t)
+
+    // Define a setup method that will be run for each test, sometimes
+    // known as "SetupTest".
+    // Any functions registered in setup using t.Cleanup will act
+    // as "TearDownTest".
+    setup := func(t *testing.T, tc testCase) {
+        ...
+    }
+
+    // Test cases follow
+    ...
+}
+
+```
+
+The test cases can be defined in different ways. They may be:
+
+  * sequential steps using [`runStep`](#run-step), where each step can call `setup`.
+  * a [table driven test](#table-driven-tests), calling setup in `run`, or the
+    [`runCase`](#run-case) variation.
+  * a list of test functions that accept `testCase` and that may be called by
+    other suites to test a contract or implementation of some interface.
 
 
 ## Mocks, stubs, spies, fakes, and test doubles
