@@ -258,7 +258,7 @@ A **fake** is a full working implementation, not something any tool can help imp
 
 A **stub** returns predefined return values, again not something any tool can help you
 implement. Add a few fields to the struct to store the predefined return values, and set the
-values as part test setup.
+values as part of test setup.
 
 A **mock** registers expectations about what calls will be made. Don't use mocks. If you
 need to record something about calls being made, use a spy instead and make the assertions
