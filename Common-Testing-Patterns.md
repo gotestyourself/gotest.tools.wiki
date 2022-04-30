@@ -265,7 +265,7 @@ need to record something about calls being made, use a spy instead and make the 
 about calls as you would any other assertion in a test.
 
 A **spy** records both the method calls and all the arguments passed to those calls. It
-can also return a value using the same technical as a stub or fake.
+can also return a value using the same technique as a stub or fake.
 
 **Example: Spy**
 
