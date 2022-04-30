@@ -214,7 +214,7 @@ to allow the test to run faster.
 
 [test doubles]: https://martinfowler.com/bliki/TestDouble.html
 
-Using a test double can make writing and running tests easier and faster, but overusing
+Using a test double can make writing tests easier and running tests faster, but overusing
 them can reduce the effectiveness of tests, and make tests more expensive to maintain.
 Always try to avoid a test double, and only use one when the alternative would
 significantly slow down the test.
@@ -327,6 +327,18 @@ patched. The examples below show both options.
 
 **Note:** since patching is used to replace static values, it is never safe to use `t.Parallel` with patching.
 
+**Example: Generic Patch function**
+
+```go
+func Patch[S any](t *testing.T, target *S, replacement S) {
+    original := *target
+    *target = replacement
+    t.Cleanup(func() {
+        *target = original
+    })
+}
+```
+
 **Example: time.Now**
 
 It is common to want to patch `time.Now` so that it returns a predictable value. This can make it much easier to test code
@@ -367,7 +379,7 @@ func patchTimeNow(t *testing.T, now time.Date) {
 }
 ```
 
-**Example: patching a function**
+**Example: Patching a function**
 
 Similar to the example above, the patch function could also accept a full replacement, instead of
 only accepting a static return value. This allows each test case to customize the value, or receive
