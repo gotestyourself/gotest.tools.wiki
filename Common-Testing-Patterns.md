@@ -208,31 +208,69 @@ The test cases can be defined in different ways. They may be:
 
 ## Mocks, stubs, spies, fakes, and test doubles
 
-Mocks, stubs, spies, and fakes are all kinds of [test doubles]. They are used in tests to replace the implementation
-of an interface to make code either easier to test, or to allow the test to run faster.
+Mocks, stubs, spies, and fakes are all kinds of [test doubles]. They are used in tests
+to replace the implementation of an interface to make code either easier to test, or
+to allow the test to run faster.
 
 [test doubles]: https://martinfowler.com/bliki/TestDouble.html
 
-Using a test double can make writing and running tests easier and faster, but overusing them can reduce the effectiveness
-of tests, and make tests more expensive to maintain. As code changes, test doubles will need to be updated to match
-the new behaviour or new interface.
+Using a test double can make writing and running tests easier and faster, but overusing
+them can reduce the effectiveness of tests, and make tests more expensive to maintain.
+Always try to avoid a test double, and only use one when the alternative would
+significantly slow down the test.
 
-There are plenty of libraries that provide either code generation, or building blocks for creating fakes and mocks. While
-those tools can be useful for faking large interfaces, it is often better to instead reduce the size of the interface. Most
-interfaces in the standard library have 3 or fewer methods. Reducing the size of the interface that needs to be faked
-often removes the need to generate code, and makes the fake easier to maintain. 
+Test doubles come in many forms, but all of them have one thing in common. They all
+implement some interface, and will be used in a test to replace the production
+implementation of that interface.
 
-Most IDEs (ex:
+This common property of test doubles allows us to look at creating a test double in
+two stages.
+
+### Writing the method definitions
+
+First we need to generate the method definitions to implement the interface.
+
+There are plenty of libraries that provide either code generation, or building blocks
+for creating fakes and mocks. While those tools may be useful for faking large interfaces,
+it is often better to instead reduce the size of the interface.
+Most interfaces in the standard library have 3 or fewer methods. Reducing the size of the
+interface that needs to be faked is good for loose coupling of code, but it also makes the
+interface easier to implement.
+
+A small interface can be written out by hand, but most IDEs (
 [GoLand](https://www.jetbrains.com/go/guide/tips/implement-an-interface/),
 [VS Code](https://marketplace.visualstudio.com/items?itemName=ricardoerikson.vscode-go-impl-methods),
 [gopls](https://github.com/golang/tools/commit/70c3ea29e256907c8f1f1a411be85a310361e2f7))
 provide one or more ways of easily generating the initial method stubs for a fake implementation.
-IDE refactoring tools will also take care of updating the method signatures when something changes.
-This IDE code generation often replaces the need for additional code generation tools or mock libraries.
+The code generation provided by the IDE often makes external tools unnecessary, but they
+are an option.
 
-Once you have stub implementations for your test double, there are two options:
-1. implement a fake or a stub directly in the test double
-2. implement a spy or a mock using the type and function below
+IDE refactoring tools will also take care of updating the method signatures when an interface changes,
+removing the need for an external tools to update the method signatures of the test
+double.
+
+### Implementing the interface
+
+Now that the method definitions exist, we need to write the implementation of those
+methods.
+
+A **fake** is a full working implementation, not something any tool can help implement.
+
+A **stub** returns predefined return values, again not something any tool can help you
+implement. Add a few fields to the struct to store the predefined return values, and set the
+values as part test setup.
+
+A **mock** registers expectations about what calls will be made. Don't use mocks. If you
+need to record something about calls being made, use a spy instead and make the assertions
+about calls as you would any other assertion in a test.
+
+A **spy** records both the method calls and all the arguments passed to those calls. It
+can also return a value using the same technical as a stub or fake.
+
+**Example: Spy**
+
+A test spy can easily be implemented without any library or framework using the following
+struct and function.
 
 ```go
 type FunctionCall struct {
@@ -246,7 +284,7 @@ func Record(method interface{}, args ...interface{}) FunctionCall {
 }
 ```
 
-From each fake method, you can call `Record`, and at the end of the test case, use `assert.DeepEqual` to compare
+From each fake method, you call `Record`, and at the end of the test case, use `assert.DeepEqual` to compare
 the recorded calls against the expected calls. 
 
 ```go
@@ -270,8 +308,8 @@ func TestEmit(t *testing.T) {
 }
 ```
 
-This pattern removes the need for code generation, and ensures that assertion
-failures from spies and mocks look and feel the same as other assertions in the test.
+This pattern removes the need for a library, and ensures that assertion failures from the test double
+look and feel the same as other assertions in the test.
 
 
 ## Monkey patching shims
