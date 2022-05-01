@@ -35,7 +35,7 @@ func runStep(t *testing.T, name string, fn func(t *testing.T)) {
 }
 ```
 
-##### Example: Using runStep
+**Example: Using runStep**
 
 ```go
 runStep(t, "create a resource", func(t *testing.T) {
@@ -171,7 +171,7 @@ easier to work with.
 To address the problem, the `[]testCase` or `map[string]testCase` in the table test can be
 replaced with calls to a `run` function that uses `runCase`.
 
-```
+```go
 func runCase(t *testing.T, name string, run func(t *testing.T)) {
 	t.Helper()
 	t.Run(name, func(t *testing.T) {
@@ -192,9 +192,9 @@ test case can be significantly reduced.
 The change to a test function from a list of test cases to `run` calls can often be
 automated by find and replace.
 
-**Example**
+**Example: Using runCase**
 
-```
+```go
 func TestArgs(t *testing.T) {
 	type testCase struct {
 		opts      options
@@ -239,7 +239,7 @@ together in one place.
 
 [testing.T.Cleanup]: https://pkg.go.dev/testing#T.Cleanup
 
-**Example**
+**Example: Test suite with setup and teardown**
 
 A test suite can have many forms, but will generally look something like the test below.
 The comments are for example purposes only. Each section is optional, and may be omitted.
