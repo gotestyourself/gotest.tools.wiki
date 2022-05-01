@@ -35,7 +35,7 @@ func runStep(t *testing.T, name string, fn func(t *testing.T)) {
 }
 ```
 
-**Example**
+#### Example: Using runStep
 
 ```go
 runStep(t, "create a resource", func(t *testing.T) {
