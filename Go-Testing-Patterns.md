@@ -153,7 +153,75 @@ See [Test suites](#test-suites) and [Run case](#run-case) for some other variati
 
 ## Run case
 
-(TODO)
+[Table driven tests](#table-driven-tests) work well to group related tests together. If the number
+of test cases in the table grows beyond some point, especially when each case is complex,
+it can become difficult to work with the test.
+
+The usual method of searching for a test case by name can become difficult with large
+numbes of test cases when:
+  * test names are too similar, there are long common prefixes on many tests
+  * there are other strings in the file that match the test names
+  * the translated test name contains many `_` characters which replaced any number of
+    non-alphabetic characters
+
+There are a few ways to address this problem. Often the test cases can be split up into different
+test functions.  If that is not an option, `runCase` can help make extremely large test functions
+easier to work with.
+
+To address the problem, the `[]testCase` or `map[string]testCase` in the table test can be
+replaced with calls to a `run` function that uses `runCase`.
+
+```
+func runCase(t *testing.T, name string, run func(t *testing.T)) {
+	t.Helper()
+	t.Run(name, func(t *testing.T) {
+		t.Helper()
+		t.Log("case:", name)
+		run(t)
+	})
+}
+```
+
+This extra call to `t.Log`, and the two calls to `t.Helper`, add another line to the test output.
+The `case: <test case name>` log message will be prefixed with the filename and line number of the test case that
+failed.
+IDEs and text editors provide an easy
+way to jump to that file and line number. So when a test fails, the time to jump to each
+test case can be significantly reduced.
+
+The change to a test function from a list of test cases to `run` calls can often be
+automated by find and replace.
+
+**Example**
+
+```
+func TestArgs(t *testing.T) {
+	type testCase struct {
+		opts      options
+		expected  []string
+	}
+
+	run := func(t *testing.T, name string, tc testCase) {
+		t.Helper()
+		runCase(t, name, func(t *testing.T) {
+			actual := Args(tc.opts)
+			assert.DeepEqual(t, actual, tc.expected)
+		})
+	}
+
+	run(t, "defaults", testCase{
+		opts: options{},
+		expected: []string{},
+	})
+  run(t, "no change", testCase{
+		opts: options{
+			args:       []string{"./script", "-test.timeout=20m"},
+		},
+		expected: []string{"./script", "-test.timeout=20m"},
+	})
+ ...
+}
+```
 
 ## Test suites
 
