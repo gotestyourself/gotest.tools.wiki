@@ -173,12 +173,12 @@ replaced with calls to a `run` function that uses `runCase`.
 
 ```go
 func runCase(t *testing.T, name string, run func(t *testing.T)) {
-	t.Helper()
-	t.Run(name, func(t *testing.T) {
-		t.Helper()
-		t.Log("case:", name)
-		run(t)
-	})
+    t.Helper()
+    t.Run(name, func(t *testing.T) {
+        t.Helper()
+        t.Log("case:", name)
+        run(t)
+    })
 }
 ```
 
@@ -196,29 +196,29 @@ automated by find and replace.
 
 ```go
 func TestArgs(t *testing.T) {
-	type testCase struct {
-		opts      options
-		expected  []string
-	}
+    type testCase struct {
+        opts      options
+        expected  []string
+    }
 
-	run := func(t *testing.T, name string, tc testCase) {
-		t.Helper()
-		runCase(t, name, func(t *testing.T) {
-			actual := Args(tc.opts)
-			assert.DeepEqual(t, actual, tc.expected)
-		})
-	}
+    run := func(t *testing.T, name string, tc testCase) {
+        t.Helper()
+        runCase(t, name, func(t *testing.T) {
+            actual := Args(tc.opts)
+            assert.DeepEqual(t, actual, tc.expected)
+        })
+    }
 
-	run(t, "defaults", testCase{
-		opts: options{},
-		expected: []string{},
-	})
-  run(t, "no change", testCase{
-		opts: options{
-			args:       []string{"./script", "-test.timeout=20m"},
-		},
-		expected: []string{"./script", "-test.timeout=20m"},
-	})
+    run(t, "defaults", testCase{
+        opts: options{},
+        expected: []string{},
+    })
+    run(t, "no change", testCase{
+        opts: options{
+            args: []string{"./script", "-test.timeout=20m"},
+        },
+        expected: []string{"./script", "-test.timeout=20m"},
+    })
  ...
 }
 ```
@@ -342,13 +342,13 @@ struct and function.
 
 ```go
 type FunctionCall struct {
-	Name string
-	Args []interface{}
+    Name string
+    Args []interface{}
 }
 
 func Record(method interface{}, args ...interface{}) FunctionCall {
-	name := runtime.FuncForPC(reflect.ValueOf(method).Pointer()).Name()
-	return FunctionCall{Name: name, Args: args}
+    name := runtime.FuncForPC(reflect.ValueOf(method).Pointer()).Name()
+    return FunctionCall{Name: name, Args: args}
 }
 ```
 
